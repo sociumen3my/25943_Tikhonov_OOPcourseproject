@@ -5,6 +5,7 @@
 #include <string>
 #include "order.h"
 #include "courier.h"
+#include "order_distributor.h"
 
 class DeliveryService                                     // класс "диспетчер доставки"
 {
@@ -13,6 +14,7 @@ private:
     std::vector<Courier> couriers;                        // список всех курьеров
     int nextOrderId;                                      // номер для следующего заказа
     int nextCourierId;                                    // номер для следующего курьера
+    OrderDistributor* distributor;                        // текущая стратегия раздачи
 
 public:
     DeliveryService();
@@ -27,7 +29,9 @@ public:
     const Order& getOrder(size_t index) const;
     const Courier& getCourier(size_t index) const;
 
-    int distributeOrders();                               // раздать заказы свободным курьерам
+    int distributeOrders();                               // раздать заказы по текущей стратегии
+
+    void setDistributor(OrderDistributor* newDistributor); // сменить стратегию раздачи
 
     bool markDelivered(int orderId);                      // отметить заказ доставленным
 

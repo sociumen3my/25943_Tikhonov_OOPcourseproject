@@ -2,7 +2,7 @@
 #include <iostream>
 
 DeliveryService::DeliveryService()
-    : nextOrderId(1), nextCourierId(1)
+    : nextOrderId(1), nextCourierId(1), distributor(nullptr)
 {
 }
 
@@ -40,6 +40,45 @@ const Order& DeliveryService::getOrder(size_t index) const
 const Courier& DeliveryService::getCourier(size_t index) const
 {
     return couriers[index];
+}
+
+void DeliveryService::setDistributor(OrderDistributor* newDistributor)
+{
+    distributor = newDistributor;                         // меняем алгоритм раздачи
+}
+
+int DeliveryService::distributeOrders()
+{
+    if (distributor == nullptr)
+    {
+        std::cout << "No distribution strategy set." << std::endl;
+        return 0;
+    }
+    return distributor->distribute(orders, couriers);     // работу делает стратегия
+}
+
+bool DeliveryService::markDelivered(int orderId)
+{
+    for (Order& order : orders)
+    {
+        if (order.getId() == orderId)
+        {
+            if (order.getStatus() != OrderStatus::InTransit)
+            {
+                return false;                             // заказ не в пути
+            }
+            order.setStatus(OrderStatus::Delivered);
+            for (Courier& courier : couriers)
+            {
+                if (courier.getCurrentOrderId() == orderId)
+                {
+                    courier.finishOrder();                // освобождаем доставившего
+                }
+            }
+            return true;
+        }
+    }
+    return false;                                         // заказ с таким номером не найден
 }
 
 void DeliveryService::printOrders() const
