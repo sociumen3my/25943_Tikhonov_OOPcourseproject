@@ -5,19 +5,19 @@
 #include "order.h"
 #include "courier.h"
 
-// Паттерн Strategy (банды четырёх): алгоритм раздачи заказов
-// вынесен в отдельный класс и его можно менять во время работы
+// Strategy pattern (GoF book): the way we give orders to couriers
+// lives in its own class, so we can change it at any time
 class OrderDistributor
 {
 public:
     virtual ~OrderDistributor() = default;
 
-    // раздать готовые заказы курьерам, вернуть число розданных
+    // give ready orders to couriers, return how many we gave
     virtual int distribute(std::vector<Order>& orders,
                            std::vector<Courier>& couriers) = 0;
 };
 
-// вернуть индекс первого свободного курьера (-1 если таких нет)
+// return the index of the first free courier (-1 if there is none)
 inline int findFreeCourier(std::vector<Courier>& couriers)
 {
     for (size_t i = 0; i < couriers.size(); i++)

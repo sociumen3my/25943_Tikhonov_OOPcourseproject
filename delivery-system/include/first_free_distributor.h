@@ -3,7 +3,7 @@
 
 #include "order_distributor.h"
 
-// Конкретная стратегия: каждый заказ получает первый свободный курьер
+// Strategy: every order goes to the first free courier
 class FirstFreeDistributor : public OrderDistributor
 {
 public:

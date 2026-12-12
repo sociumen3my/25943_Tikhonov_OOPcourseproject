@@ -8,7 +8,7 @@ DeliveryService::DeliveryService()
 
 int DeliveryService::addOrder(const std::string& address, double weightKg)
 {
-    int id = nextOrderId;                             // номер нового заказа
+    int id = nextOrderId;                                 // number for the new order
     orders.emplace_back(id, address, weightKg);
     nextOrderId++;
     return id;
@@ -16,7 +16,7 @@ int DeliveryService::addOrder(const std::string& address, double weightKg)
 
 int DeliveryService::addCourier(const std::string& name)
 {
-    int id = nextCourierId;                           // номер нового курьера
+    int id = nextCourierId;                               // number for the new courier
     couriers.emplace_back(id, name);
     nextCourierId++;
     return id;
@@ -44,7 +44,7 @@ const Courier& DeliveryService::getCourier(size_t index) const
 
 void DeliveryService::setDistributor(OrderDistributor* newDistributor)
 {
-    distributor = newDistributor;                         // меняем алгоритм раздачи
+    distributor = newDistributor;                         // use another way to give out orders
 }
 
 int DeliveryService::distributeOrders()
@@ -54,7 +54,24 @@ int DeliveryService::distributeOrders()
         std::cout << "No distribution strategy set." << std::endl;
         return 0;
     }
-    return distributor->distribute(orders, couriers);     // работу делает стратегия
+    return distributor->distribute(orders, couriers);     // the strategy does the work
+}
+
+bool DeliveryService::startDelivery(int orderId)
+{
+    for (Order& order : orders)
+    {
+        if (order.getId() == orderId)
+        {
+            if (order.getStatus() != OrderStatus::Assigned)
+            {
+                return false;                             // no courier took this order yet
+            }
+            order.setStatus(OrderStatus::InTransit);      // courier leaves with the order
+            return true;
+        }
+    }
+    return false;                                         // no order with this number
 }
 
 bool DeliveryService::markDelivered(int orderId)
@@ -65,20 +82,20 @@ bool DeliveryService::markDelivered(int orderId)
         {
             if (order.getStatus() != OrderStatus::InTransit)
             {
-                return false;                             // заказ не в пути
+                return false;                             // order is not on the way
             }
             order.setStatus(OrderStatus::Delivered);
             for (Courier& courier : couriers)
             {
                 if (courier.getCurrentOrderId() == orderId)
                 {
-                    courier.finishOrder();                // освобождаем доставившего
+                    courier.finishOrder();                // free the courier who delivered it
                 }
             }
             return true;
         }
     }
-    return false;                                         // заказ с таким номером не найден
+    return false;                                         // no order with this number
 }
 
 void DeliveryService::printOrders() const

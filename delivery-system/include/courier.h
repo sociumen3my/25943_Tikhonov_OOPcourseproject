@@ -4,13 +4,13 @@
 #include <string>
 #include <iostream>
 
-class Courier                                             // класс "курьер"
+class Courier                                             // one delivery courier
 {
 private:
-    int id;                                               // номер курьера
-    std::string name;                                     // имя курьера
-    bool busy;                                            // занят ли курьер сейчас
-    int currentOrderId;                                   // номер везомого заказа (-1 если нет)
+    int id;                                               // courier number
+    std::string name;                                     // courier name
+    bool busy;                                            // is the courier busy now
+    int currentOrderId;                                   // order he carries (-1 if none)
 
 public:
     Courier(int id, const std::string& name);
@@ -20,9 +20,9 @@ public:
     bool isBusy() const;
     int getCurrentOrderId() const;
 
-    void takeOrder(int orderId);                          // взять заказ в работу
+    void takeOrder(int orderId);                          // courier starts carrying an order
 
-    void finishOrder();                                   // освободить курьера после доставки
+    void finishOrder();                                   // courier becomes free again
 
     void print() const;
 };

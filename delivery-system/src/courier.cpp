@@ -27,14 +27,14 @@ int Courier::getCurrentOrderId() const
 
 void Courier::takeOrder(int orderId)
 {
-    busy = true;                                    // курьер становится занятым
+    busy = true;                                          // the courier is busy now
     currentOrderId = orderId;
 }
 
 void Courier::finishOrder()
 {
-    busy = false;                                   // курьер снова свободен
-    currentOrderId = -1;                            // заказа у него нет
+    busy = false;                                         // the courier is free again
+    currentOrderId = -1;                                  // he carries nothing
 }
 
 void Courier::print() const

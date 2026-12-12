@@ -5,7 +5,7 @@
 int HeavyFirstDistributor::distribute(std::vector<Order>& orders,
                                       std::vector<Courier>& couriers)
 {
-    // индексы заказов, готовые к раздаче, от самых тяжёлых к лёгким
+    // indexes of orders ready to be given out, heaviest first
     std::vector<size_t> ready;
     for (size_t i = 0; i < orders.size(); i++)
     {
@@ -26,10 +26,10 @@ int HeavyFirstDistributor::distribute(std::vector<Order>& orders,
         int index = findFreeCourier(couriers);
         if (index == -1)
         {
-            break;                                      // свободных курьеров больше нет
+            break;                                        // no free couriers left
         }
         couriers[index].takeOrder(orders[i].getId());
-        orders[i].setStatus(OrderStatus::InTransit);
+        orders[i].setStatus(OrderStatus::Assigned);       // courier is picked, not started yet
         distributed++;
         std::cout << "Courier " << couriers[index].getName()
                   << " took order #" << orders[i].getId() << std::endl;

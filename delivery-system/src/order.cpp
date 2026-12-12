@@ -44,7 +44,7 @@ void Order::setStatus(OrderStatus status)
 
 bool Order::isReadyForCourier() const
 {
-    return status == OrderStatus::Created;          // отдать можно только новый заказ
+    return status == OrderStatus::Created;                // only a new order can be given away
 }
 
 void Order::print() const

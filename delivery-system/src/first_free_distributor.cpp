@@ -11,11 +11,11 @@ int FirstFreeDistributor::distribute(std::vector<Order>& orders,
         {
             continue;
         }
-        int index = findFreeCourier(couriers);          // ищем первого свободного
+        int index = findFreeCourier(couriers);            // look for a free courier
         if (index != -1)
         {
             couriers[index].takeOrder(order.getId());
-            order.setStatus(OrderStatus::InTransit);
+            order.setStatus(OrderStatus::Assigned);       // courier is picked, not started yet
             distributed++;
             std::cout << "Courier " << couriers[index].getName()
                       << " took order #" << order.getId() << std::endl;

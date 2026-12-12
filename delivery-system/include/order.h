@@ -4,23 +4,23 @@
 #include <string>
 #include <iostream>
 
-enum class OrderStatus                                    // возможные статусы заказа
+enum class OrderStatus                                    // possible states of an order
 {
-    Created,                                              // заказ создан
-    Assigned,                                             // курьер назначен
-    InTransit,                                            // заказ в пути
-    Delivered                                             // заказ доставлен
+    Created,                                              // order was just created
+    Assigned,                                             // a courier was assigned to it
+    InTransit,                                            // courier is on the way
+    Delivered                                             // order is delivered
 };
 
-std::string statusToString(OrderStatus status);           // перевод статуса в строку
+std::string statusToString(OrderStatus status);           // turn a status into text
 
-class Order                                               // класс "заказ"
+class Order                                               // one delivery order
 {
 private:
-    int id;                                               // номер заказа
-    std::string address;                                  // адрес доставки
-    double weightKg;                                      // вес заказа в килограммах
-    OrderStatus status;                                   // текущий статус заказа
+    int id;                                               // order number
+    std::string address;                                  // delivery address
+    double weightKg;                                      // weight in kilograms
+    OrderStatus status;                                   // current status
 
 public:
     Order(int id, const std::string& address, double weightKg);
@@ -32,7 +32,7 @@ public:
 
     void setStatus(OrderStatus status);
 
-    bool isReadyForCourier() const;                       // можно ли отдать заказ курьеру
+    bool isReadyForCourier() const;                       // can we give this order to a courier
 
     void print() const;
 };

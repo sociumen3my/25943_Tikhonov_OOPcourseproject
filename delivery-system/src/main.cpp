@@ -9,14 +9,14 @@ int main()
 {
     std::cout << "=== Delivery Order Management System ===" << std::endl;
 
-    DeliveryService service;                              // служба доставки
+    DeliveryService service;                              // our delivery service
     service.addOrder("Lenina 15", 2.5);
     service.addOrder("Kirova 3", 1.0);
     service.addCourier("Ivan");
     service.addCourier("Petr");
 
-    FirstFreeDistributor firstFree;                       // стратегия: первый свободный
-    HeavyFirstDistributor heavyFirst;                     // стратегия: сначала тяжёлые
+    FirstFreeDistributor firstFree;                       // strategy: first free courier
+    HeavyFirstDistributor heavyFirst;                     // strategy: heaviest orders first
 
     std::cout << "-- Strategy: first free courier --" << std::endl;
     service.setDistributor(&firstFree);
@@ -24,6 +24,7 @@ int main()
     service.printOrders();
 
     std::cout << "-- Deliver order #1 --" << std::endl;
+    service.startDelivery(1);                             // courier leaves with the order
     service.markDelivered(1);
     service.printCouriers();
 

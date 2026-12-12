@@ -3,7 +3,7 @@
 
 #include "order_distributor.h"
 
-// Конкретная стратегия: сначала раздаются самые тяжёлые заказы
+// Strategy: the heaviest orders are given out first
 class HeavyFirstDistributor : public OrderDistributor
 {
 public:
