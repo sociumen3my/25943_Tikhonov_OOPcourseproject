@@ -1,0 +1,17 @@
+PROJECT_NAME = "Delivery Order Management System"
+OUTPUT_DIRECTORY = docs
+INPUT = delivery-system/include delivery-system/gui/main_window.h docs/guide.md
+USE_MDFILE_AS_MAINPAGE = docs/guide.md
+FILE_PATTERNS = *.h *.md
+RECURSIVE = YES
+EXTRACT_ALL = YES
+JAVADOC_AUTOBRIEF = YES
+EXTRACT_PRIVATE = NO
+FULL_PATH_NAMES = NO
+GENERATE_HTML = YES
+GENERATE_LATEX = NO
+HAVE_DOT = YES
+CLASS_GRAPH = YES
+COLLABORATION_GRAPH = YES
+DOT_IMAGE_FORMAT = svg
+QUIET = YES

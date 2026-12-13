@@ -3,10 +3,11 @@
 
 #include "order_distributor.h"
 
-// Strategy: every order goes to the first free courier
-class FirstFreeDistributor : public OrderDistributor
+/// Start with the first waiting order. Skip orders that already have a courier.
+class FirstFreeDistributor final : public OrderDistributor
 {
 public:
+    /// Assign orders in list order and return the number of new matches.
     int distribute(std::vector<Order>& orders,
                    std::vector<Courier>& couriers) override;
 };

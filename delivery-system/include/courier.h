@@ -1,30 +1,43 @@
-#ifndef COURIER_H
-#define COURIER_H
+#pragma once
+#include "person.h"
 
-#include <string>
-#include <iostream>
-
-class Courier                                             // one delivery courier
-{
-private:
-    int id;                                               // courier number
-    std::string name;                                     // courier name
-    bool busy;                                            // is the courier busy now
-    int currentOrderId;                                   // order he carries (-1 if none)
-
+/// A common set of actions for anyone who can take one order at a time.
+class Assignable {
 public:
-    Courier(int id, const std::string& name);
+    /// Allow safe cleanup through the base class.
+    virtual ~Assignable() = default;
 
-    int getId() const;
-    const std::string& getName() const;
-    bool isBusy() const;
-    int getCurrentOrderId() const;
+    /// Check if the person already has an order.
+    virtual bool isBusy() const = 0;
 
-    void takeOrder(int orderId);                          // courier starts carrying an order
+    /// Give this order to the person.
+    virtual void takeOrder(int orderId) = 0;
 
-    void finishOrder();                                   // courier becomes free again
-
-    void print() const;
+    /// Make the person free for a new order.
+    virtual void finishOrder() = 0;
 };
 
-#endif
+/// A courier has a name, an ID and space for one order.
+class Courier final : public Person, public Assignable {
+
+    /// A free courier has no current order.
+    int currentOrderId = -1;
+
+    /// Add the work status and any current order ID to the name and ID.
+    void write(std::ostream& out) const override;
+public:
+    /// Use the name and ID from Person. A new courier is free.
+    using Person::Person;
+
+    /// Return true if the courier has an order.
+    bool isBusy() const override { return currentOrderId != -1; }
+
+    /// Get the current order ID, or -1 if the courier is free.
+    int getCurrentOrderId() const { return currentOrderId; }
+
+    /// Take an order. A busy courier or an ID below 1 causes a DeliveryError.
+    void takeOrder(int orderId) override;
+
+    /// Clear the order ID. The courier can take another order.
+    void finishOrder() override { currentOrderId = -1; }
+};

@@ -1,53 +1,85 @@
-#ifndef DELIVERY_SERVICE_H
-#define DELIVERY_SERVICE_H
-
+#pragma once
+#include "distributor_creator.h"
+#include "validation.h"
 #include <vector>
-#include <string>
-#include "order.h"
-#include "courier.h"
-#include "order_distributor.h"
 
-class DeliveryService                                     // controls orders and couriers
-{
-private:
-    std::vector<Order> orders;                            // all orders
-    std::vector<Courier> couriers;                        // all couriers
-    int nextOrderId;                                      // number for the next order
-    int nextCourierId;                                    // number for the next courier
-    OrderDistributor* distributor;                        // current distribution strategy
-
-    // add items read from the file, keeping their numbers and states
-    void addOrderWithStatus(int id, const std::string& address,
-                            double weightKg, OrderStatus status);
-    void addCourierWithOrder(int id, const std::string& name, int orderId);
-
+/// Manage orders and couriers. Choose a rule before you distribute orders.
+class DeliveryService {
+    std::vector<Order> orders;
+    std::vector<Courier> couriers;
+    int nextOrderId = 1;
+    int nextCourierId = 1;
+    std::unique_ptr<OrderDistributor> distributor;
 public:
-    DeliveryService();
+    /// Start with two empty lists and no rule.
+    DeliveryService() = default;
 
-    int addOrder(const std::string& address, double weightKg); // add an order, return its number
+    /// Each service owns its rule. You cannot copy a service.
+    DeliveryService(const DeliveryService&) = delete;
 
-    int addCourier(const std::string& name);              // add a courier, return his number
+    /// Do not copy the lists or the rule from another service.
+    DeliveryService& operator=(const DeliveryService&) = delete;
 
-    size_t orderCount() const;
-    size_t courierCount() const;
+    /// Move the lists and the rule into a new service.
+    DeliveryService(DeliveryService&&) noexcept = default;
 
-    const Order& getOrder(size_t index) const;
-    const Courier& getCourier(size_t index) const;
+    /// Replace the current lists and rule with those from another service.
+    DeliveryService& operator=(DeliveryService&&) noexcept = default;
 
-    int distributeOrders();                               // give orders to couriers by the strategy
+    /// Add a waiting order and return its ID. Use a one-line address and a weight from 0
+    /// to 1000 kg.
+    /// Invalid data or a full ID range causes a DeliveryError.
+    int addOrder(const std::string& address, double weightKg);
 
-    void setDistributor(OrderDistributor* newDistributor); // change the distribution strategy
+    /// Add a free courier and return the new ID. A blank name, a line break or a full ID
+    /// range causes a DeliveryError.
+    int addCourier(const std::string& name);
 
-    bool startDelivery(int orderId);                      // courier leaves with the order
+    /// Count all orders, including orders that have arrived.
+    std::size_t orderCount() const { return orders.size(); }
 
-    bool markDelivered(int orderId);                      // say that the order is delivered
+    /// Count orders with this status. Use OrderStatus::Created for waiting orders.
+    std::size_t orderCount(OrderStatus status) const;
 
-    // keep data between program runs in a text file
+    /// Count both free and busy couriers.
+    std::size_t courierCount() const { return couriers.size(); }
+
+    /// Read an order by position, starting at 0. An invalid position throws
+    /// std::out_of_range.
+    /// Get the reference again after adding or loading orders.
+    const Order& getOrder(std::size_t index) const { return orders.at(index); }
+
+    /// Read a courier by position, starting at 0. An invalid position throws
+    /// std::out_of_range.
+    /// Get the reference again after adding or loading couriers.
+    const Courier& getCourier(std::size_t index) const { return couriers.at(index); }
+
+    /// Change the rule for waiting orders. If the creator returns a null pointer, the
+    /// service keeps the old rule and throws DeliveryError.
+    void setDistributor(const DistributorCreator& creator);
+
+    /// Return the number of new assignments. Without a rule or a free courier, this
+    /// returns 0.
+    int distributeOrders();
+
+    /// Start an assigned order by ID. Return false if the ID or status is wrong.
+    bool startDelivery(int orderId);
+
+    /// Finish a delivery and free its courier. Return false if the order is missing, is
+    /// not in transit or has no courier.
+    bool markDelivered(int orderId);
+
+    /// Save both lists. Return true after the new file replaces the old one.
+    /// The app needs space for a temporary folder next to the file.
     bool saveToFile(const std::string& fileName) const;
-    bool loadFromFile(const std::string& fileName);       // false if there is no file yet
 
+    /// Load both lists and keep the current rule. An empty file clears both lists.
+    /// If a check fails, return false and keep the old lists.
+    bool loadFromFile(const std::string& fileName);
+
+    /// Show each order and its status in the console.
     void printOrders() const;
+
+    /// Show each courier and the ID of any order they carry.
     void printCouriers() const;
 };
-
-#endif

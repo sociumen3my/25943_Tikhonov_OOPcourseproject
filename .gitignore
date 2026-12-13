@@ -1,0 +1,6 @@
+build*/
+cmake-build-*/
+data.txt
+data.txt.saving/
+test_data.txt
+*.test.txt

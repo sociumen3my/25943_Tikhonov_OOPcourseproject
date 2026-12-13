@@ -1,0 +1,5 @@
+<map id="Assignable" name="Assignable">
+<area shape="rect" id="Node000001" title="A common set of actions for anyone who can take one order at a time." alt="" coords="5,5,99,31"/>
+<area shape="rect" id="Node000002" href="$classCourier.html" title="A courier has a name, an ID and space for one order." alt="" coords="17,79,87,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="55,44,55,79,49,79,49,44"/>
+</map>

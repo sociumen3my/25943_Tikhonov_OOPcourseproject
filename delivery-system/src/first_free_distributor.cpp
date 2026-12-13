@@ -1,5 +1,4 @@
 #include "first_free_distributor.h"
-#include <iostream>
 
 int FirstFreeDistributor::distribute(std::vector<Order>& orders,
                                      std::vector<Courier>& couriers)
@@ -11,14 +10,12 @@ int FirstFreeDistributor::distribute(std::vector<Order>& orders,
         {
             continue;
         }
-        int index = findFreeCourier(couriers);            // look for a free courier
+        int index = findFreeCourier(couriers);            // Find the first free courier.
         if (index != -1)
         {
             couriers[index].takeOrder(order.getId());
-            order.setStatus(OrderStatus::Assigned);       // courier is picked, not started yet
+            order.setStatus(OrderStatus::Assigned);       // The courier has the order and is ready to leave.
             distributed++;
-            std::cout << "Courier " << couriers[index].getName()
-                      << " took order #" << order.getId() << std::endl;
         }
     }
     return distributed;

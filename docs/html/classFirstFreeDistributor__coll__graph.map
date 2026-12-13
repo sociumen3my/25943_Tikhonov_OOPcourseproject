@@ -1,0 +1,5 @@
+<map id="FirstFreeDistributor" name="FirstFreeDistributor">
+<area shape="rect" id="Node000001" title="Start with the first waiting order. Skip orders that already have a courier." alt="" coords="5,79,152,104"/>
+<area shape="rect" id="Node000002" href="$classOrderDistributor.html" title="The Strategy pattern lets the app switch rules while it runs." alt="" coords="15,5,142,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,44,81,79,76,79,76,44"/>
+</map>

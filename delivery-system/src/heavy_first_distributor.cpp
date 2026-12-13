@@ -1,13 +1,12 @@
 #include "heavy_first_distributor.h"
-#include <iostream>
 #include <algorithm>
 
 int HeavyFirstDistributor::distribute(std::vector<Order>& orders,
                                       std::vector<Courier>& couriers)
 {
-    // indexes of orders ready to be given out, heaviest first
-    std::vector<size_t> ready;
-    for (size_t i = 0; i < orders.size(); i++)
+    // Sort positions. Keep the order list in place.
+    std::vector<std::size_t> ready;
+    for (std::size_t i = 0; i < orders.size(); i++)
     {
         if (orders[i].isReadyForCourier())
         {
@@ -15,24 +14,24 @@ int HeavyFirstDistributor::distribute(std::vector<Order>& orders,
         }
     }
     std::sort(ready.begin(), ready.end(),
-              [&](size_t a, size_t b)
+              [&](std::size_t a, std::size_t b)
               {
-                  return orders[a].getWeightKg() > orders[b].getWeightKg();
+                  const double left = orders[a].getWeightKg();
+                  const double right = orders[b].getWeightKg();
+                  return left == right ? a < b : left > right;
               });
 
     int distributed = 0;
-    for (size_t i : ready)
+    for (std::size_t i : ready)
     {
         int index = findFreeCourier(couriers);
         if (index == -1)
         {
-            break;                                        // no free couriers left
+            break;                                        // All couriers are busy.
         }
         couriers[index].takeOrder(orders[i].getId());
-        orders[i].setStatus(OrderStatus::Assigned);       // courier is picked, not started yet
+        orders[i].setStatus(OrderStatus::Assigned);       // The courier has the order and is ready to leave.
         distributed++;
-        std::cout << "Courier " << couriers[index].getName()
-                  << " took order #" << orders[i].getId() << std::endl;
     }
     return distributed;
 }

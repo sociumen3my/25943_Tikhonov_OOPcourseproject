@@ -1,40 +1,59 @@
-#ifndef ORDER_H
-#define ORDER_H
-
+#pragma once
+#include <iosfwd>
 #include <string>
-#include <iostream>
 
-enum class OrderStatus                                    // possible states of an order
-{
-    Created,                                              // order was just created
-    Assigned,                                             // a courier was assigned to it
-    InTransit,                                            // courier is on the way
-    Delivered                                             // order is delivered
+/// The app uses these numbers in data.txt. Keep them in this order.
+enum class OrderStatus {
+    Created = 0,   ///< The order is waiting for a courier.
+    Assigned = 1,  ///< A courier has the order.
+    InTransit = 2, ///< The courier is on the way.
+    Delivered = 3  ///< The customer has the order.
 };
 
-std::string statusToString(OrderStatus status);           // turn a status into text
+/// Get the name of a status. An unknown value gives the text Unknown.
+std::string statusToString(OrderStatus status);
 
-class Order                                               // one delivery order
-{
-private:
-    int id;                                               // order number
-    std::string address;                                  // delivery address
-    double weightKg;                                      // weight in kilograms
-    OrderStatus status;                                   // current status
+/// Write the numeric status code to the stream.
+std::ostream& operator<<(std::ostream& out, OrderStatus status);
 
+/// Read a code from 0 to 3. A bad code sets the fail flag and keeps the old status.
+std::istream& operator>>(std::istream& in, OrderStatus& status);
+
+/// One parcel, its address and its progress.
+class Order {
+    int id;
+    std::string address;
+    double weightKg;
+    OrderStatus status;
 public:
-    Order(int id, const std::string& address, double weightKg);
+    /// The largest weight the app accepts, in kg.
+    static constexpr double maxWeight = 1000.0;
 
-    int getId() const;
-    const std::string& getAddress() const;
-    double getWeightKg() const;
-    OrderStatus getStatus() const;
+    /// Create an order with a positive ID, a one-line address and a weight from 0 to 1000
+    /// kg.
+    /// New orders start at Created. Invalid data causes a DeliveryError.
+    Order(int id, std::string address, double weightKg,
+          OrderStatus status = OrderStatus::Created);
 
-    void setStatus(OrderStatus status);
+    /// Get the ID that stays with the order.
+    int getId() const { return id; }
 
-    bool isReadyForCourier() const;                       // can we give this order to a courier
+    /// Read the delivery address.
+    const std::string& getAddress() const { return address; }
 
+    /// Get the weight in kg.
+    double getWeightKg() const { return weightKg; }
+
+    /// Get the current step of the delivery.
+    OrderStatus getStatus() const { return status; }
+
+    /// Return true only when the order is waiting for a courier.
+    bool isReadyForCourier() const { return status == OrderStatus::Created; }
+
+    /// Move to the next step. Skipping, repeating or reversing a step causes a
+    /// DeliveryError.
+    void setStatus(OrderStatus next);
+
+    /// Show the ID, address, weight and status in the console.
     void print() const;
 };
-
-#endif

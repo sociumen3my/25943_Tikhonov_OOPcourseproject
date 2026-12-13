@@ -1,9 +1,9 @@
 #include "menu.h"
 #include <iostream>
-#include <limits>
+#include <sstream>
 #include <string>
 
-void printMenu()
+static void printMenu()
 {
     std::cout << std::endl;
     std::cout << "1. New order" << std::endl;
@@ -18,134 +18,121 @@ void printMenu()
     std::cout << "> ";
 }
 
-static int readInt()
-{
-    int value = 0;
-    if (!(std::cin >> value))
-    {
-        // wrong input, clean the stream and treat it as an unknown choice
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return -1;
-    }
+template<class T>
+static T readNumber() {
+    std::string line;
+    if (!std::getline(std::cin, line)) return T(-1);
+    std::istringstream input(line);
+    T value;
+    char extra;
+    if (!(input >> value) || (input >> extra)) return T(-1);
     return value;
 }
 
-static double readDouble()
-{
-    double value = 0.0;
-    if (!(std::cin >> value))
-    {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        return -1;
-    }
-    return value;
+Menu::Menu(DeliveryService& service) : service(service) {
+    service.setDistributor(FirstFreeCreator{});
+    printMenu();
 }
 
-static void readLine(std::string& out)
-{
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    std::getline(std::cin, out);
-}
-
-bool handleMenu(DeliveryService& service,
-                OrderDistributor& firstFree,
-                OrderDistributor& heavyFirst)
-{
-    int choice = readInt();
-    switch (choice)
-    {
-        case 1:
+bool Menu::handle() {
+    int choice = readNumber<int>();
+    if (!std::cin) return false;
+    try {
+        switch (choice)
         {
-            std::string address;
-            std::cout << "Address: ";
-            readLine(address);
-            std::cout << "Weight (kg): ";
-            double weight = readDouble();
-            if (address.empty() || weight < 0)
+            case 1:
             {
-                std::cout << "Invalid input." << std::endl;
+                std::string address;
+                std::cout << "Address: ";
+                std::getline(std::cin, address);
+                std::cout << "Weight (kg): ";
+                double weight = readNumber<double>();
+                if (address.empty() || weight < 0)
+                {
+                    std::cout << "Invalid input." << std::endl;
+                    break;
+                }
+                int id = service.addOrder(address, weight);
+                std::cout << "Order #" << id << " created." << std::endl;
                 break;
             }
-            int id = service.addOrder(address, weight);
-            std::cout << "Order #" << id << " created." << std::endl;
-            break;
-        }
-        case 2:
-        {
-            std::string name;
-            std::cout << "Courier name: ";
-            readLine(name);
-            if (name.empty())
+            case 2:
             {
-                std::cout << "Invalid name." << std::endl;
+                std::string name;
+                std::cout << "Courier name: ";
+                std::getline(std::cin, name);
+                if (name.empty())
+                {
+                    std::cout << "Invalid name." << std::endl;
+                    break;
+                }
+                int id = service.addCourier(name);
+                std::cout << "Courier #" << id << " hired." << std::endl;
                 break;
             }
-            int id = service.addCourier(name);
-            std::cout << "Courier #" << id << " hired." << std::endl;
-            break;
-        }
-        case 3:
-        {
-            int count = service.distributeOrders();
-            std::cout << "Distributed: " << count << " order(s)." << std::endl;
-            break;
-        }
-        case 4:
-        {
-            std::cout << "Order id: ";
-            int id = readInt();
-            if (service.startDelivery(id))
+            case 3:
             {
-                std::cout << "Courier left with order #" << id << std::endl;
+                int count = service.distributeOrders();
+                service.printCouriers();
+                std::cout << "Distributed: " << count << " order(s)." << std::endl;
+                break;
             }
-            else
+            case 4:
             {
-                std::cout << "Cannot start delivery of order #" << id << std::endl;
+                std::cout << "Order id: ";
+                int id = readNumber<int>();
+                if (service.startDelivery(id))
+                {
+                    std::cout << "Courier left with order #" << id << std::endl;
+                }
+                else
+                {
+                    std::cout << "Cannot start delivery of order #" << id << std::endl;
+                }
+                break;
             }
-            break;
-        }
-        case 5:
-        {
-            std::cout << "Order id: ";
-            int id = readInt();
-            if (service.markDelivered(id))
+            case 5:
             {
-                std::cout << "Order #" << id << " delivered." << std::endl;
+                std::cout << "Order id: ";
+                int id = readNumber<int>();
+                if (service.markDelivered(id))
+                {
+                    std::cout << "Order #" << id << " delivered." << std::endl;
+                }
+                else
+                {
+                    std::cout << "Cannot deliver order #" << id << std::endl;
+                }
+                break;
             }
-            else
+            case 6:
             {
-                std::cout << "Cannot deliver order #" << id << std::endl;
+                service.printOrders();
+                break;
             }
-            break;
+            case 7:
+            {
+                service.printCouriers();
+                break;
+            }
+            case 8:
+            {
+                useFirstFree = !useFirstFree;
+                if (useFirstFree) service.setDistributor(FirstFreeCreator{});
+                else service.setDistributor(HeavyFirstCreator{});
+                std::cout << "Strategy: "
+                          << (useFirstFree ? "first free courier" : "heaviest first")
+                          << std::endl;
+                break;
+            }
+            case 0:
+                return false;
+            default:
+                std::cout << "Unknown option." << std::endl;
+                break;
         }
-        case 6:
-        {
-            service.printOrders();
-            break;
-        }
-        case 7:
-        {
-            service.printCouriers();
-            break;
-        }
-        case 8:
-        {
-            // Strategy in action: we just point the service to another object
-            static bool useFirstFree = true;
-            useFirstFree = !useFirstFree;
-            service.setDistributor(useFirstFree ? &firstFree : &heavyFirst);
-            std::cout << "Strategy: "
-                      << (useFirstFree ? "first free courier" : "heaviest first")
-                      << std::endl;
-            break;
-        }
-        case 0:
-            return false;
-        default:
-            std::cout << "Unknown option." << std::endl;
-            break;
+    } catch (const DeliveryError& ex) {
+        std::cout << ex.what() << std::endl;
     }
     printMenu();
     return true;

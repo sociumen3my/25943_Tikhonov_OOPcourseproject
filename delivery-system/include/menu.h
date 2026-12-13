@@ -1,16 +1,14 @@
-#ifndef MENU_H
-#define MENU_H
-
+#pragma once
 #include "delivery_service.h"
-#include "order_distributor.h"
 
-// show the menu text on the screen
-void printMenu();
+/// Run one console session. The service must stay alive while the menu uses it.
+class Menu {
+    DeliveryService& service;
+    bool useFirstFree = true;
+public:
+    /// Set the rule to list order and show the menu.
+    explicit Menu(DeliveryService& service);
 
-// show the menu, read one choice and run it
-// returns false when the user chooses to exit
-bool handleMenu(DeliveryService& service,
-                OrderDistributor& firstFree,
-                OrderDistributor& heavyFirst);
-
-#endif
+    /// Run one command. Return false when the user enters 0 or the input ends.
+    bool handle();
+};

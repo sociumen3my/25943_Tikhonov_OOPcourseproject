@@ -1,0 +1,5 @@
+<map id="Person" name="Person">
+<area shape="rect" id="Node000001" title="A person with a name and an ID. Courier adds a current order to this class." alt="" coords="7,5,73,31"/>
+<area shape="rect" id="Node000002" href="$classCourier.html" title="A courier has a name, an ID and space for one order." alt="" coords="5,79,75,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="43,44,43,79,37,79,37,44"/>
+</map>

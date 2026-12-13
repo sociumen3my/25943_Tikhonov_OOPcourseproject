@@ -1,0 +1,7 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$classAssignable.html" title="A common set of actions for anyone who can take one order at a time." alt="" coords="5,5,99,31"/>
+<area shape="rect" id="Node000001" href="$classCourier.html" title="A courier has a name, an ID and space for one order." alt="" coords="147,31,216,56"/>
+<area shape="poly" id="edge1_Node000000_Node000001" title=" " alt="" coords="112,27,147,34,146,39,111,32"/>
+<area shape="rect" id="Node000002" href="$classPerson.html" title="A person with a name and an ID. Courier adds a current order to this class." alt="" coords="19,55,85,80"/>
+<area shape="poly" id="edge2_Node000002_Node000001" title=" " alt="" coords="99,56,146,47,147,52,100,61"/>
+</map>

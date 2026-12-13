@@ -1,0 +1,7 @@
+<map id="DistributorCreator" name="DistributorCreator">
+<area shape="rect" id="Node000001" title="Base class for the Factory Method pattern. Each child class makes one rule." alt="" coords="78,5,217,31"/>
+<area shape="rect" id="Node000002" href="$classFirstFreeCreator.html" title="Make a rule that follows the order list." alt="" coords="5,79,132,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="126,42,83,80,80,76,123,38"/>
+<area shape="rect" id="Node000003" href="$classHeavyFirstCreator.html" title="Make a rule that starts with the heaviest parcel." alt="" coords="156,79,296,104"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="172,38,215,76,211,80,168,42"/>
+</map>

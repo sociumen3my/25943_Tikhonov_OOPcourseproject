@@ -5,26 +5,28 @@
 #include "order.h"
 #include "courier.h"
 
-// Strategy pattern (GoF book): the way we give orders to couriers
-// lives in its own class, so we can change it at any time
+/// The Strategy pattern lets the app switch rules while it runs.
 class OrderDistributor
 {
 public:
+    /// Allow the service to delete a rule through the base class.
     virtual ~OrderDistributor() = default;
 
-    // give ready orders to couriers, return how many we gave
+    /// Give each free courier up to one waiting order. Return the number of new matches.
+    /// Each match sets the order to Assigned and stores its ID in the courier.
     virtual int distribute(std::vector<Order>& orders,
                            std::vector<Courier>& couriers) = 0;
 };
 
-// return the index of the first free courier (-1 if there is none)
-inline int findFreeCourier(std::vector<Courier>& couriers)
+/// Return the first free courier's position, starting at 0. Return -1 if all couriers are
+/// busy.
+inline int findFreeCourier(const std::vector<Courier>& couriers)
 {
-    for (size_t i = 0; i < couriers.size(); i++)
+    for (std::size_t i = 0; i < couriers.size(); i++)
     {
         if (!couriers[i].isBusy())
         {
-            return (int)i;
+            return static_cast<int>(i);
         }
     }
     return -1;

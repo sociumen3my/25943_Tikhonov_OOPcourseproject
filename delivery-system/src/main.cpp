@@ -1,38 +1,25 @@
-#include <iostream>
-#include "delivery_service.h"
-#include "first_free_distributor.h"
-#include "heavy_first_distributor.h"
 #include "menu.h"
+#include <filesystem>
+#include <iostream>
 
-int main()
-{
-    std::cout << "=== Delivery Order Management System ===" << std::endl;
-
-    DeliveryService service;                              // our delivery service
-    if (service.loadFromFile("data.txt"))
-    {
-        std::cout << "Loaded data from data.txt" << std::endl;
+int main() {
+    std::cout << "=== Delivery Order Management System ===\n";
+    DeliveryService service;
+    std::error_code error;
+    if (std::filesystem::exists("data.txt", error) || error) {
+        if (!service.loadFromFile("data.txt")) {
+            std::cerr << "Cannot read data.txt. Original file kept.\n";
+            return 1;
+        }
+        std::cout << "Loaded data from data.txt\n";
+    } else {
+        std::cout << "No saved data, starting with an empty system\n";
     }
-    else
-    {
-        std::cout << "No saved data, starting with an empty system" << std::endl;
+    Menu menu(service);
+    while (menu.handle()) {}
+    if (!service.saveToFile("data.txt")) {
+        std::cerr << "Cannot save data.txt\n";
+        return 1;
     }
-
-    FirstFreeDistributor firstFree;                       // strategy: first free courier
-    HeavyFirstDistributor heavyFirst;                     // strategy: heaviest orders first
-    service.setDistributor(&firstFree);                   // default strategy
-
-    printMenu();
-    while (handleMenu(service, firstFree, heavyFirst))
-    {
-        // every choice is handled inside handleMenu
-    }
-
-    if (service.saveToFile("data.txt"))
-    {
-        std::cout << "Data saved to data.txt" << std::endl;
-    }
-
-    std::cout << "Bye!" << std::endl;
-    return 0;
+    std::cout << "Data saved to data.txt\nBye!\n";
 }
