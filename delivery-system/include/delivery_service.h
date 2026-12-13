@@ -16,6 +16,11 @@ private:
     int nextCourierId;                                    // number for the next courier
     OrderDistributor* distributor;                        // current distribution strategy
 
+    // add items read from the file, keeping their numbers and states
+    void addOrderWithStatus(int id, const std::string& address,
+                            double weightKg, OrderStatus status);
+    void addCourierWithOrder(int id, const std::string& name, int orderId);
+
 public:
     DeliveryService();
 
@@ -36,6 +41,10 @@ public:
     bool startDelivery(int orderId);                      // courier leaves with the order
 
     bool markDelivered(int orderId);                      // say that the order is delivered
+
+    // keep data between program runs in a text file
+    bool saveToFile(const std::string& fileName) const;
+    bool loadFromFile(const std::string& fileName);       // false if there is no file yet
 
     void printOrders() const;
     void printCouriers() const;

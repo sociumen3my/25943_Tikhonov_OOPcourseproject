@@ -1,6 +1,4 @@
 #include <iostream>
-#include "order.h"
-#include "courier.h"
 #include "delivery_service.h"
 #include "first_free_distributor.h"
 #include "heavy_first_distributor.h"
@@ -10,10 +8,18 @@ int main()
     std::cout << "=== Delivery Order Management System ===" << std::endl;
 
     DeliveryService service;                              // our delivery service
-    service.addOrder("Lenina 15", 2.5);
-    service.addOrder("Kirova 3", 1.0);
-    service.addCourier("Ivan");
-    service.addCourier("Petr");
+    if (service.loadFromFile("data.txt"))
+    {
+        std::cout << "Loaded data from data.txt" << std::endl;
+    }
+    else
+    {
+        std::cout << "No saved data, creating sample data" << std::endl;
+        service.addOrder("Lenina 15", 2.5);
+        service.addOrder("Kirova 3", 1.0);
+        service.addCourier("Ivan");
+        service.addCourier("Petr");
+    }
 
     FirstFreeDistributor firstFree;                       // strategy: first free courier
     HeavyFirstDistributor heavyFirst;                     // strategy: heaviest orders first
@@ -34,6 +40,11 @@ int main()
     service.distributeOrders();
     service.printOrders();
     service.printCouriers();
+
+    if (service.saveToFile("data.txt"))
+    {
+        std::cout << "Data saved to data.txt" << std::endl;
+    }
 
     return 0;
 }

@@ -2,3 +2,4 @@ build/
 delivery
 *.o
 build/
+data.txt

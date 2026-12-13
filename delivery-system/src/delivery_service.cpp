@@ -1,5 +1,7 @@
 #include "delivery_service.h"
 #include <iostream>
+#include <fstream>
+#include <sstream>
 
 DeliveryService::DeliveryService()
     : nextOrderId(1), nextCourierId(1), distributor(nullptr)
@@ -20,6 +22,30 @@ int DeliveryService::addCourier(const std::string& name)
     couriers.emplace_back(id, name);
     nextCourierId++;
     return id;
+}
+
+void DeliveryService::addOrderWithStatus(int id, const std::string& address,
+                                         double weightKg, OrderStatus status)
+{
+    orders.emplace_back(id, address, weightKg);
+    orders.back().setStatus(status);                      // restore the saved state
+    if (id >= nextOrderId)
+    {
+        nextOrderId = id + 1;                             // next new order gets a free number
+    }
+}
+
+void DeliveryService::addCourierWithOrder(int id, const std::string& name, int orderId)
+{
+    couriers.emplace_back(id, name);
+    if (orderId != -1)
+    {
+        couriers.back().takeOrder(orderId);               // courier was busy, he is busy again
+    }
+    if (id >= nextCourierId)
+    {
+        nextCourierId = id + 1;                           // next new courier gets a free number
+    }
 }
 
 size_t DeliveryService::orderCount() const
@@ -96,6 +122,62 @@ bool DeliveryService::markDelivered(int orderId)
         }
     }
     return false;                                         // no order with this number
+}
+
+bool DeliveryService::saveToFile(const std::string& fileName) const
+{
+    // one item per line: O|id|weight|status|address or C|id|orderId|name
+    std::ofstream file(fileName);
+    if (!file.is_open())
+    {
+        return false;
+    }
+
+    for (const Order& order : orders)
+    {
+        file << "O|" << order.getId() << "|" << order.getWeightKg()
+             << "|" << (int)order.getStatus() << "|" << order.getAddress() << "\n";
+    }
+    for (const Courier& courier : couriers)
+    {
+        file << "C|" << courier.getId() << "|" << courier.getCurrentOrderId()
+             << "|" << courier.getName() << "\n";
+    }
+    return true;
+}
+
+bool DeliveryService::loadFromFile(const std::string& fileName)
+{
+    std::ifstream file(fileName);
+    if (!file.is_open())
+    {
+        return false;                                     // no file yet, start empty
+    }
+
+    std::string line;
+    while (std::getline(file, line))
+    {
+        std::stringstream parts(line);
+        std::string type;
+        std::getline(parts, type, '|');
+
+        std::string a, b, c, rest;
+        if (type == "O" && std::getline(parts, a, '|')
+                       && std::getline(parts, b, '|')
+                       && std::getline(parts, c, '|')
+                       && std::getline(parts, rest))
+        {
+            addOrderWithStatus(std::stoi(a), rest, std::stod(b),
+                               (OrderStatus)std::stoi(c));
+        }
+        else if (type == "C" && std::getline(parts, a, '|')
+                             && std::getline(parts, b, '|')
+                             && std::getline(parts, rest))
+        {
+            addCourierWithOrder(std::stoi(a), rest, std::stoi(b));
+        }
+    }
+    return true;
 }
 
 void DeliveryService::printOrders() const
